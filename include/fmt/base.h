@@ -1809,7 +1809,12 @@ template <typename T> class buffer {
   // for at least one additional element either by increasing the capacity or by
   // flushing the buffer if it is full.
   FMT_CONSTEXPR void try_reserve(size_t new_capacity) {
+#ifndef __SYCL_DEVICE_ONLY__
     if (new_capacity > capacity_) grow_(*this, new_capacity);
+#else
+    assert(new_capacity <= capacity_ && "buffer growth not supported in SYCL kernel");
+#endif
+
   }
 
   FMT_CONSTEXPR void push_back(const T& value) {

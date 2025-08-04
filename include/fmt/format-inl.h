@@ -34,10 +34,14 @@ FMT_BEGIN_NAMESPACE
 namespace detail {
 
 FMT_FUNC void assert_fail(const char* file, int line, const char* message) {
+#ifndef __SYCL_DEVICE_ONLY__
   // Use unchecked std::fprintf to avoid triggering another assertion when
   // writing to stderr fails.
   fprintf(stderr, "%s:%d: assertion failed: %s", file, line, message);
   abort();
+#else
+  assert(false && "assertion failed");
+#endif
 }
 
 FMT_FUNC void format_error_code(detail::buffer<char>& out, int error_code,
